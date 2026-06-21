@@ -1,0 +1,116 @@
+/*
+  TYPO — Design System
+  Soft directional lighting, chunky rounded shapes, warm natural palette
+  (sky / grass / sand), tactile depth via layered shadows instead of
+  flat color or neon glow.
+
+  Light source convention used throughout: top-left.
+  Every raised element gets a light highlight on its top edge and a soft
+  shadow on its bottom-right — this is what sells the toy-like depth.
+*/
+
+:root {
+  /* ---------- BASE PALETTE (Roblox character reference) ---------- */
+  --sky-100: #E8F6FD;
+  --sky-300: #BFE3F7;
+  --sky-500: #7FC8EC;
+  --sky-700: #4DA8D4;
+
+  --grass-100: #DFF2C8;
+  --grass-300: #A8DD7A;
+  --grass-500: #6FB350;
+  --grass-700: #4A8A33;
+  --grass-900: #2E5C1F;
+
+  --sand-100: #FBF1DD;
+  --sand-300: #F0DBA8;
+  --sand-500: #E0BD72;
+  --sand-700: #C19A4D;
+
+  --denim-300: #8FB4D9;
+  --denim-500: #4A77A8;
+  --denim-700: #2F5478;
+
+  --wood-300: #C99B6B;
+  --wood-500: #A6713F;
+  --wood-700: #7A4F2A;
+
+  /* ---------- ACCENTS (per-game identity, still warm/desaturated) ---------- */
+  --accent-coral: #E8714F;
+  --accent-coral-dark: #B8502F;
+  --accent-teal: #2FA88A;
+  --accent-teal-dark: #1D7A63;
+  --accent-amber: #E8A23D;
+  --accent-amber-dark: #B97A1F;
+  --accent-pink: #D4708F;
+  --accent-pink-dark: #A84A68;
+
+  /* ---------- NEUTRALS ---------- */
+  --paper: #FFFFFF;
+  --paper-warm: #FFFCF6;
+  --ink-900: #2B2620;
+  --ink-700: #5C5448;
+  --ink-500: #8C8377;
+  --ink-300: #C9C2B4;
+  --ink-100: #EFEBE2;
+
+  /* ---------- LIGHTING SYSTEM ----------
+     Two-layer shadow = soft ambient (large, faint) + contact shadow
+     (tight, darker). This is what makes flat shapes read as "toys"
+     sitting under a light, not flat cutouts. */
+  --shadow-rest:
+    0 1px 2px rgba(43, 38, 32, 0.08),
+    0 4px 10px rgba(43, 38, 32, 0.10);
+  --shadow-raised:
+    0 2px 4px rgba(43, 38, 32, 0.10),
+    0 10px 24px rgba(43, 38, 32, 0.16);
+  --shadow-pressed:
+    0 1px 1px rgba(43, 38, 32, 0.12) inset,
+    0 1px 2px rgba(43, 38, 32, 0.06);
+  --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+
+  /* ---------- RADIUS (chunky/rounded, never sharp) ---------- */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+
+  /* ---------- TYPE ---------- */
+  --font-display: 'Baloo 2', 'Quicksand', system-ui, sans-serif;
+  --font-body: 'Quicksand', system-ui, sans-serif;
+  --font-mono-game: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* ============================================================
+   SURFACE LIGHTING UTILITY
+   Apply to any solid-color block to give it the soft toy-shaded
+   look from the reference image: lighter top, darker bottom,
+   via a gentle linear gradient + layered shadow.
+   ============================================================ */
+.toy-surface {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.35) 0%,
+    rgba(255, 255, 255, 0.08) 35%,
+    rgba(0, 0, 0, 0.06) 100%
+  );
+  box-shadow: var(--shadow-raised), var(--highlight-top);
+  border-radius: var(--r-md);
+}
+
+.toy-surface--pressed {
+  box-shadow: var(--shadow-pressed);
+  transform: translateY(1px);
+}
+
+/* Skybox background used behind game boards */
+.bg-skybox {
+  background: linear-gradient(
+    180deg,
+    var(--sky-100) 0%,
+    var(--sky-300) 55%,
+    var(--sky-500) 78%,
+    var(--grass-500) 78%,
+    var(--grass-700) 100%
+  );
+}

@@ -1,0 +1,302 @@
+/*
+  TYPO — Component styles
+  Real game-facing UI built on theme.css tokens.
+  Drop into a React/Vite project: import './theme.css' then this file,
+  or convert classes to CSS modules / Tailwind config as needed.
+*/
+
+/* ============================================================
+   GAME BOARD — the play area where tiles fall
+   ============================================================ */
+.game-board {
+  position: relative;
+  width: 100%;
+  height: 420px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    var(--sky-100) 0%,
+    var(--sky-300) 50%,
+    var(--sky-500) 74%,
+    var(--grass-500) 74%,
+    var(--grass-700) 100%
+  );
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.4),
+    var(--shadow-raised);
+  border: 3px solid var(--paper);
+}
+
+/* Soft cloud decorations drifting in the sky band — pure CSS, no images */
+.game-board__cloud {
+  position: absolute;
+  background: #FFFFFF;
+  border-radius: var(--r-pill);
+  opacity: 0.85;
+  filter: drop-shadow(0 2px 4px rgba(43, 38, 32, 0.08));
+}
+.game-board__cloud::before,
+.game-board__cloud::after {
+  content: '';
+  position: absolute;
+  background: inherit;
+  border-radius: var(--r-pill);
+}
+/* example cloud shape — duplicate with different sizes/positions per cloud */
+.game-board__cloud--md {
+  width: 64px; height: 24px; top: 30px; left: 10%;
+}
+.game-board__cloud--md::before { width: 34px; height: 34px; top: -16px; left: 6px; }
+.game-board__cloud--md::after  { width: 26px; height: 26px; top: -12px; left: 30px; }
+
+/* The ground/hit-line — where tiles must be finished before crossing */
+.game-board__hitline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 64px;
+  height: 4px;
+  background: linear-gradient(90deg, var(--wood-700), var(--wood-500), var(--wood-700));
+  border-radius: var(--r-pill);
+  box-shadow: 0 2px 6px rgba(122, 79, 42, 0.4), 0 0 0 2px rgba(255,255,255,0.5);
+}
+
+/* ============================================================
+   FALLING TILE — a word in flight
+   Each lane gets an accent color (set via data-accent on the
+   element, or swap the CSS var per lane in JS).
+   ============================================================ */
+.tile {
+  --tile-accent: var(--accent-teal);
+  --tile-accent-dark: var(--accent-teal-dark);
+
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 16px;
+  background: var(--paper);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 255, 255, 0.4) 100%
+  );
+  border: 2.5px solid var(--tile-accent);
+  border-radius: var(--r-md);
+  box-shadow:
+    0 2px 0 var(--tile-accent-dark),
+    0 6px 14px rgba(43, 38, 32, 0.18),
+    var(--highlight-top);
+  font-family: var(--font-mono-game);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-900);
+  white-space: nowrap;
+  will-change: transform;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.tile[data-accent="coral"] { --tile-accent: var(--accent-coral); --tile-accent-dark: var(--accent-coral-dark); }
+.tile[data-accent="teal"]  { --tile-accent: var(--accent-teal);  --tile-accent-dark: var(--accent-teal-dark); }
+.tile[data-accent="amber"] { --tile-accent: var(--accent-amber); --tile-accent-dark: var(--accent-amber-dark); }
+.tile[data-accent="pink"]  { --tile-accent: var(--accent-pink);  --tile-accent-dark: var(--accent-pink-dark); }
+
+.tile__typed {
+  color: var(--tile-accent-dark);
+  opacity: 0.45;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+/* Correct hit — punchy scale-pop, not a fade. Trigger by toggling this
+   class on hit, then remove the element after ~200ms. */
+.tile--hit {
+  animation: tile-pop 0.22s ease-out forwards;
+}
+@keyframes tile-pop {
+  0%   { transform: scale(1);    opacity: 1; }
+  50%  { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(0.6);  opacity: 0; }
+}
+
+/* Missed — drops and fades, like it hit the ground and settled */
+.tile--miss {
+  animation: tile-drop 0.3s ease-in forwards;
+}
+@keyframes tile-drop {
+  0%   { transform: translateY(0) rotate(0deg);   opacity: 1; }
+  100% { transform: translateY(10px) rotate(-6deg); opacity: 0; }
+}
+
+/* ============================================================
+   PARTICLE BURST — on correct hit
+   Spawn ~8 of these as absolutely-positioned divs at the hit
+   point, animate outward, remove from DOM after.
+   ============================================================ */
+.particle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tile-accent, var(--accent-teal));
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+  animation: particle-burst 0.45s ease-out forwards;
+}
+@keyframes particle-burst {
+  to {
+    transform: translate(var(--dx, 40px), var(--dy, -20px)) scale(0.3);
+    opacity: 0;
+  }
+}
+
+/* ============================================================
+   BUTTONS — chunky, toy-pressable
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: var(--r-md);
+  border: none;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  user-select: none;
+}
+.btn:active {
+  transform: translateY(2px);
+}
+
+.btn--primary {
+  background: var(--accent-teal);
+  color: var(--paper);
+  box-shadow:
+    0 4px 0 var(--accent-teal-dark),
+    0 8px 16px rgba(31, 122, 99, 0.25),
+    var(--highlight-top);
+}
+.btn--primary:active {
+  box-shadow:
+    0 2px 0 var(--accent-teal-dark),
+    0 4px 8px rgba(31, 122, 99, 0.2);
+}
+
+.btn--secondary {
+  background: var(--paper);
+  color: var(--ink-900);
+  border: 2px solid var(--ink-100);
+  box-shadow: var(--shadow-rest);
+}
+
+/* ============================================================
+   HUB GAME CARD — Roblox-discover-style card
+   Light background page, color concentrated in the thumbnail.
+   ============================================================ */
+.game-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-rest);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.game-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-raised);
+}
+
+.game-card__thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+/* per-game thumbnail backgrounds — swap per card */
+.game-card__thumb--classic { background: linear-gradient(160deg, var(--sky-300), var(--grass-500)); }
+.game-card__thumb--dictator { background: linear-gradient(160deg, #6B7280, #3F4654); }
+.game-card__thumb--tower { background: linear-gradient(160deg, var(--sky-100), var(--sky-500)); }
+
+.game-card__badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--accent-coral);
+  border-radius: var(--r-pill);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+}
+
+.game-card__body {
+  padding: 12px 14px 14px;
+}
+.game-card__title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-900);
+  margin: 0 0 4px;
+}
+.game-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+/* ============================================================
+   HUD — score / combo / lives readout during play
+   ============================================================ */
+.hud {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.hud__stat {
+  background: var(--paper);
+  border-radius: var(--r-sm);
+  padding: 8px 14px;
+  box-shadow: var(--shadow-rest);
+  min-width: 64px;
+}
+.hud__stat-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+.hud__stat-value {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.hud__lives {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.hud__heart {
+  width: 18px;
+  height: 18px;
+  color: var(--accent-coral);
+  filter: drop-shadow(0 1px 1px rgba(184, 80, 47, 0.4));
+}
+.hud__heart--lost {
+  color: var(--ink-100);
+  filter: none;
+}
